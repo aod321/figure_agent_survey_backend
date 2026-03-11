@@ -27,10 +27,12 @@ db = client[os.getenv("MONGODB_DB")]
 collection = db[os.getenv("MONGODB_COLLECTION")]
 
 class ParticipantInfo(BaseModel):
-    name: str
-    age: int
     gender: str
     phone: str
+    researchRole: str
+    researchYears: str
+    pipelineTime: str
+    researchRoleOther: Optional[str] = None
     catchTrialCorrect: Optional[str] = None
     user_id: str
     questionnaire_id: str
@@ -41,15 +43,22 @@ class ParticipantInfo(BaseModel):
 class TrialData(BaseModel):
     trial_id: int
     trial_type: str
-    image1_id: Union[int, str]
-    image2_id: Union[int, str]
     selected_index: int
-    selected_image_id: Union[int, str]
     reaction_time: int
     timestamp: int
     catch_trial_correct: Optional[str] = None
     trial_start_datetime: Optional[str] = None
     trial_end_datetime: Optional[str] = None
+    # regular trial fields
+    paperId: Optional[str] = None
+    method1: Optional[str] = None
+    method2: Optional[str] = None
+    selectedMethod: Optional[str] = None
+    # catch trial fields
+    catchFile: Optional[str] = None
+    mainPaperId: Optional[str] = None
+    mainMethod: Optional[str] = None
+    selectedCatch: Optional[bool] = None
 
 class ExperimentData(BaseModel):
     participantInfo: ParticipantInfo
@@ -59,7 +68,7 @@ class ExperimentData(BaseModel):
 async def submit_data(data: ExperimentData):
     try:
         print(data)
-        result = await collection.insert_one(data.dict())
+        result = await collection.insert_one(data.model_dump())
         return {"message": "Data submitted successfully", "id": str(result.inserted_id)}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"An error occurred while submitting data: {str(e)}")

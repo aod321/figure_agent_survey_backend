@@ -1,0 +1,9 @@
+services:
+  backend:
+    build: .
+    container_name: figure_agent_survey_backend
+    ports:
+      - "8100:8100"
+    env_file:
+      - .env
+    restart: unless-stopped
