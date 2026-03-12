@@ -29,6 +29,7 @@ collection = db[os.getenv("MONGODB_COLLECTION")]
 class ParticipantInfo(BaseModel):
     gender: str
     phone: str
+    canWechatPay: Optional[str] = None
     researchRole: str
     researchYears: str
     pipelineTime: str
